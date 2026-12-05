@@ -113,7 +113,6 @@
       - { apiVersion: apps/v1,                       kind: Deployment,     metadata: { name: kubevirt-redfish } }
       - { apiVersion: v1,                            kind: Secret,         metadata: { name: kubevirt-redfish-secret } }
       - { apiVersion: rbac.authorization.k8s.io/v1,  kind: RoleBinding,    metadata: { name: kubevirt-redfish-binding } }
-      - { apiVersion: rbac.authorization.k8s.io/v1,  kind: Role,           metadata: { name: kubevirt-redfish-role } }
       - { apiVersion: v1,                            kind: ServiceAccount, metadata: { name: kubevirt-redfish } }
 
 - name: Delete installer authentication in a secret
