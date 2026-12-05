@@ -80,6 +80,11 @@
                 multus:
                   networkName: "{{ vm_net_attach_def | default('coe-bridge') }}"
             domain:
+              # UEFI boot, required for redfish-virtualmedia (bootMode: UEFI in install-config)
+              firmware:
+                bootloader:
+                  efi:
+                    secureBoot: false
               cpu:
                 cores: "{{ vm_cores | int }}"
                 sockets: 1

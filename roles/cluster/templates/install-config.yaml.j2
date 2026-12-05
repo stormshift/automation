@@ -1,3 +1,17 @@
+{#- One platform.baremetal.hosts entry, incl. virtual BMC (kubevirt-redfish) if enabled -#}
+{% macro node_entry(name, role, node) %}
+      - name: {{ name }}
+        role: {{ role }}
+{% if vcp_redfish_active | bool %}
+        bootMACAddress: "{{ node.vm_network_mac_address }}"
+        bootMode: {{ vcp_bmc_boot_mode }}
+        bmc:
+          address: redfish-virtualmedia+https://{{ vcp_redfish_route_host }}/redfish/v1/Systems/{{ target_namespace }}.{{ name }}
+          username: {{ vcp_redfish_username | to_json }}
+          password: {{ vcp_redfish_bmc_password | to_json }}
+          disableCertificateVerification: {{ vcp_bmc_disable_certificate_verification | bool | lower }}
+{% endif %}
+{%- endmacro %}
 apiVersion: v1
 metadata:
   creationTimestamp: null
@@ -59,20 +73,16 @@ platform:
     ingressVIPs:
       - "{{ cluster_ingress_vip }}"
 
-{% if arbiters | default([]) | length > 0 %}
+{% if (arbiters | default([]) | length > 0) or (vcp_redfish_active | bool) %}
     hosts:
 {% for node in control_plans %}
-      - name: {{ inventory_hostname }}-cp-{{ loop.index0}}
-        role: master
+{{ node_entry(inventory_hostname ~ '-cp-' ~ loop.index0, 'master', node) }}
 {% endfor %}
-
-{% for node in arbiters %}
-      - name: {{ inventory_hostname }}-arbiter-{{ loop.index0}}
-        role: arbiter
+{% for node in arbiters | default([]) %}
+{{ node_entry(inventory_hostname ~ '-arbiter-' ~ loop.index0, 'arbiter', node) }}
 {% endfor %}
-{% for node in workers %}
-      - name: {{ inventory_hostname }}-worker-{{ loop.index0}}
-        role: worker
+{% for node in workers | default([]) %}
+{{ node_entry(inventory_hostname ~ '-worker-' ~ loop.index0, 'worker', node) }}
 {% endfor %}
 {% endif %}
 

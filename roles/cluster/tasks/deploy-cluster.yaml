@@ -62,56 +62,6 @@
     ipa_pass: "{{ lookup('ansible.builtin.env', 'IPA_PASS' ) }}"
     validate_certs: false
 
-- name: Ensure installation directory
-  when: not clusterAlreadyExists
-  ansible.builtin.file:
-    path: "{{ openshift_install_dir }}"
-    state: directory
-    mode: 0755
-
-- name: Create install config
-  when: not clusterAlreadyExists
-  ansible.builtin.template:
-    src: install-config.yaml.j2
-    dest: "{{ openshift_install_dir }}/install-config.yaml"
-    mode: 0644
-
-- name: Save install-config from deletion
-  when: not clusterAlreadyExists
-  ansible.builtin.copy:
-    dest: "{{ openshift_install_dir }}/install-config.yaml.original"
-    src: "{{ openshift_install_dir }}/install-config.yaml"
-    remote_src: yes
-    mode: 0644
-
-- name: Create agent config
-  when: not clusterAlreadyExists
-  ansible.builtin.template:
-    src: agent-config.yaml.j2
-    dest: "{{ openshift_install_dir }}/agent-config.yaml"
-    mode: 0644
-  tags:
-    - agent-config
-
-- name: Save agent-config from deletion
-  when: not clusterAlreadyExists
-  ansible.builtin.copy:
-    dest: "{{ openshift_install_dir }}/agent-config.yaml.original"
-    src: "{{ openshift_install_dir }}/agent-config.yaml"
-    remote_src: yes
-    mode: 0644
-  tags:
-    - agent-config
-
-- name: Create agent.iso files
-  when: not clusterAlreadyExists
-  ansible.builtin.shell: |
-    export PATH={{ openshift_install_dest }}:$PATH
-    export OPENSHIFT_INSTALL_EXPERIMENTAL_DISABLE_IMAGE_POLICY=true
-    {{ openshift_install_command }} --dir={{ openshift_install_dir }} agent create image
-  args:
-    creates: "{{ openshift_install_dir }}/agent.x86_64.iso"
-
 - name: Create project-req
   redhat.openshift.k8s:
     api_key:         "{{ hostvars['isar']['k8s_auth_api_key'] }}"
@@ -172,6 +122,60 @@
       - kind: ServiceAccount
         name: automation
         namespace: stormshift
+
+- name: Deploy kubevirt-redfish (virtual BMC)
+  when: vcp_redfish_active | bool
+  ansible.builtin.include_tasks: deploy-redfish.yaml
+
+- name: Ensure installation directory
+  when: not clusterAlreadyExists
+  ansible.builtin.file:
+    path: "{{ openshift_install_dir }}"
+    state: directory
+    mode: 0755
+
+- name: Create install config
+  when: not clusterAlreadyExists
+  ansible.builtin.template:
+    src: install-config.yaml.j2
+    dest: "{{ openshift_install_dir }}/install-config.yaml"
+    mode: 0644
+
+- name: Save install-config from deletion
+  when: not clusterAlreadyExists
+  ansible.builtin.copy:
+    dest: "{{ openshift_install_dir }}/install-config.yaml.original"
+    src: "{{ openshift_install_dir }}/install-config.yaml"
+    remote_src: yes
+    mode: 0644
+
+- name: Create agent config
+  when: not clusterAlreadyExists
+  ansible.builtin.template:
+    src: agent-config.yaml.j2
+    dest: "{{ openshift_install_dir }}/agent-config.yaml"
+    mode: 0644
+  tags:
+    - agent-config
+
+- name: Save agent-config from deletion
+  when: not clusterAlreadyExists
+  ansible.builtin.copy:
+    dest: "{{ openshift_install_dir }}/agent-config.yaml.original"
+    src: "{{ openshift_install_dir }}/agent-config.yaml"
+    remote_src: yes
+    mode: 0644
+  tags:
+    - agent-config
+
+- name: Create agent.iso files
+  when: not clusterAlreadyExists
+  ansible.builtin.shell: |
+    export PATH={{ openshift_install_dest }}:$PATH
+    export OPENSHIFT_INSTALL_EXPERIMENTAL_DISABLE_IMAGE_POLICY=true
+    {{ openshift_install_command }} --dir={{ openshift_install_dir }} agent create image
+  args:
+    creates: "{{ openshift_install_dir }}/agent.x86_64.iso"
 
 - name: Slurp configurations
   when: not clusterAlreadyExists
