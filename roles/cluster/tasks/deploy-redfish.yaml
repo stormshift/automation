@@ -214,7 +214,7 @@
       - apiVersion: route.openshift.io/v1
         kind: Route
         metadata:
-          name: kubevirt-redfish
+          name: redfish
           labels:
             app.kubernetes.io/name: kubevirt-redfish
             app.kubernetes.io/component: server
