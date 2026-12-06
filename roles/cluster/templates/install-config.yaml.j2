@@ -68,6 +68,11 @@ networking:
 {% if cluster_api_vip is defined %}
 platform:
   baremetal:
+{% if vcp_redfish_active | bool %}
+    # Disable provisioning network - not needed for agent-based install on virtual infrastructure
+    # Nodes are provisioned via agent ISO, not PXE boot
+    provisioningNetwork: Disabled
+{% endif %}
     apiVIPs:
       - "{{ cluster_api_vip }}"
     ingressVIPs:
