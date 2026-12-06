@@ -1,3 +1,4 @@
+{% import 'node-network-config.j2' as net with context %}
 {#- One platform.baremetal.hosts entry, incl. virtual BMC (kubevirt-redfish) if enabled -#}
 {% macro node_entry(name, role, node) %}
       - name: {{ name }}
@@ -10,6 +11,9 @@
           username: {{ vcp_redfish_username | to_json }}
           password: {{ vcp_redfish_bmc_password | to_json }}
           disableCertificateVerification: {{ vcp_bmc_disable_certificate_verification | bool | lower }}
+        # Hosts are not defined in agent-config.yaml, networkConfig is taken from here
+        networkConfig:
+{{ net.network_config(node, role) | indent(10, true) }}
 {% endif %}
 {%- endmacro %}
 apiVersion: v1
