@@ -45,7 +45,7 @@ dependencies:
   galaxy:
     roles:
       - name: sluetze.roxagent
-        version: v0.1.0
+        version: v0.2.0
     collections:
 # ToDo: add version numbers!
       - name: community.general
