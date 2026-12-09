@@ -83,7 +83,7 @@
       {{ aap_controller_password | default(lookup('env', 'CONTROLLER_PASSWORD'), true) | default('', true) }}
     roxagent_aap_controller_validate_certs: >-
       {{ aap_controller_validate_certs | default(lookup('env', 'CONTROLLER_VERIFY_SSL', default='true')) | bool }}
-    roxagent_aap_rhacs_image: "{{ roxagent_aap_rhacs_image | default('registry.redhat.io/advanced-cluster-security/rhacs-main-rhel9:4.11.0') }}"
+    roxagent_aap_rhacs_image: "{{ roxagent_aap_rhacs_image | default('registry.redhat.io/advanced-cluster-security/rhacs-main-rhel9:5.0.1') }}"
     roxagent_aap_adhoc_survey_spec:
       name: ""
       description: Target KubeVirt VM for roxagent install (virtctl SSH from AAP).
