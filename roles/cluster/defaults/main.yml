@@ -48,11 +48,14 @@ agent_iso_storage_class: "coe-netapp-nas"
 # Only active for platform baremetal (cluster_api_vip defined), not for SNO / platform none.
 vcp_redfish_enabled: true
 vcp_redfish_active: "{{ (vcp_redfish_enabled | bool) and (cluster_api_vip is defined) }}"
+# Helm chart charts/kubevirt-redfish (relative to the repository root)
+vcp_redfish_chart: "{{ role_path }}/../../charts/kubevirt-redfish"
+vcp_redfish_release_name: kubevirt-redfish
 vcp_redfish_image: registry.redhat.io/container-native-virtualization/kubevirt-redfish-rhel9:v5.0
 vcp_redfish_route_host: "redfish-{{ target_namespace }}.apps.isar.coe.muc.redhat.com"
 vcp_redfish_username: admin
 # vcp_redfish_password: <set to force a password>, otherwise a random one is
-# generated once and kept in secret kubevirt-redfish-secret (key: password)
+# generated once by the chart and kept in secret kubevirt-redfish-secret (key: password)
 vcp_redfish_datavolume_storage_class: "{{ agent_iso_storage_class }}"
 vcp_redfish_datavolume_size: 3Gi
 vcp_bmc_disable_certificate_verification: false

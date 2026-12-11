@@ -1,0 +1,8 @@
+apiVersion: v2
+name: kubevirt-redfish
+description: >-
+  kubevirt-redfish (virtual BMC) for the VMs of one namespace, used by
+  StormShift virtualized control planes (platform baremetal + redfish-virtualmedia).
+type: application
+version: 0.1.0
+appVersion: "v5.0"

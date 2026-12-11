@@ -1,0 +1,6 @@
+kubevirt-redfish for namespace {{ .Release.Namespace }} (chassis: {{ include "kubevirt-redfish.chassisName" . }})
+
+Redfish API:  https://{{ include "kubevirt-redfish.routeHost" . }}/redfish/v1/
+BMC address:  redfish-virtualmedia+https://{{ include "kubevirt-redfish.routeHost" . }}/redfish/v1/Systems/{{ .Release.Namespace }}.<vm-name>
+Username:     {{ .Values.username }}
+Password:     oc get secret -n {{ .Release.Namespace }} {{ include "kubevirt-redfish.secretName" . }} -o jsonpath='{.data.password}' | base64 -d
