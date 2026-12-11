@@ -98,6 +98,23 @@
         name: "{{ inventory_hostname }}-agent-iso"
         namespace: "{{ target_namespace }}"
 
+- name: Delete kubevirt-redfish (virtual BMC)
+  # Required if the namespace is kept (cluster_custom_namespace)
+  ignore_errors: true
+  kubernetes.core.k8s:
+    api_key:         "{{ hostvars['isar']['k8s_auth_api_key'] }}"
+    host:            "{{ hostvars['isar']['k8s_auth_host'] }}"
+    validate_certs:  "{{ hostvars['isar']['k8s_auth_verify_ssl'] }}"
+    state: absent
+    namespace: "{{ target_namespace }}"
+    definition:
+      - { apiVersion: route.openshift.io/v1,         kind: Route,          metadata: { name: kubevirt-redfish } }
+      - { apiVersion: v1,                            kind: Service,        metadata: { name: kubevirt-redfish } }
+      - { apiVersion: apps/v1,                       kind: Deployment,     metadata: { name: kubevirt-redfish } }
+      - { apiVersion: v1,                            kind: Secret,         metadata: { name: kubevirt-redfish-secret } }
+      - { apiVersion: rbac.authorization.k8s.io/v1,  kind: RoleBinding,    metadata: { name: kubevirt-redfish-binding } }
+      - { apiVersion: v1,                            kind: ServiceAccount, metadata: { name: kubevirt-redfish } }
+
 - name: Delete installer authentication in a secret
   ignore_errors: true
   kubernetes.core.k8s:

@@ -12,3 +12,4 @@ scrible/kubeconfig-*
 context/_build
 .claude
 tmp
+Current-IT-Root-CAs.crt

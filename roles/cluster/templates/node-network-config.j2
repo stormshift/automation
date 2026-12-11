@@ -1,0 +1,47 @@
+{#-
+  nmstate networkConfig of a cluster node (starts at indentation 0).
+  Shared by agent-config.yaml.j2 and install-config.yaml.j2, use:
+    {% import 'node-network-config.j2' as net with context %}
+    {{ net.network_config(node, role) | indent(N, true) }}
+  role: master | arbiter | worker
+-#}
+{% macro network_config(node, role) %}
+interfaces:
+  - name: eth0
+    type: ethernet
+    state: up
+    mtu: 1450
+    mac-address: {{ node.vm_network_mac_address }}
+    ipv4:
+      enabled: true
+      address:
+        - ip: {{ node.vm_network_ip_address }}
+{% if role == 'arbiter' %}
+          prefix-length: {{ arbiter_network | default('0.0.0.0/' ~ network_ip_address_prefix_length) | ansible.utils.ipaddr('prefix') }}
+{% else %}
+          prefix-length: {{ network_ip_address_prefix_length }}
+{% endif %}
+      dhcp: false
+dns-resolver:
+  config:
+    server:
+{% for dns in network_dns_servers %}
+      - {{ dns }}
+{% endfor %}
+routes:
+  config:
+    - destination: 0.0.0.0/0
+{% if role == 'arbiter' %}
+      next-hop-address: {{ arbiter_gateway_int | default(network_default_gw) }}
+{% else %}
+      next-hop-address: {{ network_default_gw }}
+{% endif %}
+      next-hop-interface: eth0
+      table-id: 254
+{% if role == 'master' and arbiter_network is defined %}
+    - destination: {{ arbiter_network }}
+      next-hop-address: {{ arbiter_gateway_ext }}
+      next-hop-interface: eth0
+      table-id: 254
+{% endif %}
+{%- endmacro %}

@@ -43,6 +43,22 @@ worker_storage_class: "coe-netapp-san"
 control_plan_storage_class: "coe-netapp-san"
 agent_iso_storage_class: "coe-netapp-nas"
 
+# Virtualized control plane: kubevirt-redfish (virtual BMC) per cluster namespace
+# https://github.com/openshift-examples/web/tree/virtualized-control-planes/content/cluster-installation/virtualized-control-plane
+# Only active for platform baremetal (cluster_api_vip defined), not for SNO / platform none.
+vcp_redfish_enabled: true
+vcp_redfish_active: "{{ (vcp_redfish_enabled | bool) and (cluster_api_vip is defined) }}"
+vcp_redfish_image: registry.redhat.io/container-native-virtualization/kubevirt-redfish-rhel9:v5.0
+vcp_redfish_route_host: "redfish-{{ target_namespace }}.apps.isar.coe.muc.redhat.com"
+vcp_redfish_username: admin
+# vcp_redfish_password: <set to force a password>, otherwise a random one is
+# generated once and kept in secret kubevirt-redfish-secret (key: password)
+vcp_redfish_datavolume_storage_class: "{{ agent_iso_storage_class }}"
+vcp_redfish_datavolume_size: 3Gi
+vcp_bmc_disable_certificate_verification: false
+# VMs are deployed with UEFI firmware, secureBoot disabled (see deploy-vm.yaml)
+vcp_bmc_boot_mode: UEFI
+
 descheduler_evict: "true"
 ocpVirt_evictionStrategy: "LiveMigrate"
 remove_cdrom_after_install: true
