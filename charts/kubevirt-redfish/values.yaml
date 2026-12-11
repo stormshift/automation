@@ -1,0 +1,35 @@
+# Container image
+image:
+  repository: registry.redhat.io/container-native-virtualization/kubevirt-redfish-rhel9
+  tag: v5.0
+  pullPolicy: Always
+
+# Chassis name shown in the redfish API. Default: release namespace.
+# StormShift uses the cluster name (e.g. ocp2).
+chassisName: ""
+
+# Redfish (BMC) credentials.
+# password: explicit > existing (secret <fullname>-secret, key: password) > random (24 chars).
+username: admin
+password: ""
+
+# Route host. Default: redfish-<namespace>.<routeDomain>
+routeHost: ""
+routeDomain: apps.isar.coe.muc.redhat.com
+
+# Existing ClusterRole on the cluster (not managed by this chart)
+clusterRoleName: kubevirt-redfish-role
+
+datavolume:
+  storageClass: coe-netapp-nas
+  size: 3Gi
+
+logLevel: info
+
+resources:
+  requests:
+    memory: 512Mi
+    cpu: 100m
+  limits:
+    memory: 2Gi
+    cpu: 500m

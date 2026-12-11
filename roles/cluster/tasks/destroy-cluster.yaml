@@ -98,8 +98,20 @@
         name: "{{ inventory_hostname }}-agent-iso"
         namespace: "{{ target_namespace }}"
 
-- name: Delete kubevirt-redfish (virtual BMC)
+- name: Uninstall kubevirt-redfish (virtual BMC) Helm release
   # Required if the namespace is kept (cluster_custom_namespace)
+  ignore_errors: true
+  kubernetes.core.helm:
+    api_key:         "{{ hostvars['isar']['k8s_auth_api_key'] }}"
+    host:            "{{ hostvars['isar']['k8s_auth_host'] }}"
+    validate_certs:  "{{ hostvars['isar']['k8s_auth_verify_ssl'] }}"
+    state: absent
+    name: "{{ vcp_redfish_release_name }}"
+    release_namespace: "{{ target_namespace }}"
+    wait: true
+
+- name: Delete legacy kubevirt-redfish resources (deployed before the Helm chart)
+  # ToDo: remove once all clusters are (re-)deployed with the Helm chart
   ignore_errors: true
   kubernetes.core.k8s:
     api_key:         "{{ hostvars['isar']['k8s_auth_api_key'] }}"
@@ -108,7 +120,7 @@
     state: absent
     namespace: "{{ target_namespace }}"
     definition:
-      - { apiVersion: route.openshift.io/v1,         kind: Route,          metadata: { name: kubevirt-redfish } }
+      - { apiVersion: route.openshift.io/v1,         kind: Route,          metadata: { name: redfish } }
       - { apiVersion: v1,                            kind: Service,        metadata: { name: kubevirt-redfish } }
       - { apiVersion: apps/v1,                       kind: Deployment,     metadata: { name: kubevirt-redfish } }
       - { apiVersion: v1,                            kind: Secret,         metadata: { name: kubevirt-redfish-secret } }

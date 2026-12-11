@@ -1,0 +1,16 @@
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: {{ include "kubevirt-redfish.fullname" . }}-binding
+  labels:
+    {{- include "kubevirt-redfish.labels" . | nindent 4 }}
+    app.kubernetes.io/component: rbac
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  # ClusterRole is pre-provisioned on the cluster (not managed here)
+  kind: ClusterRole
+  name: {{ .Values.clusterRoleName }}
+subjects:
+  - kind: ServiceAccount
+    name: {{ include "kubevirt-redfish.fullname" . }}
+    namespace: {{ .Release.Namespace }}
