@@ -1,0 +1,13 @@
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: bind-kubevirt-redfish-role
+rules:
+- apiGroups:
+  - rbac.authorization.k8s.io
+  resourceNames:
+  - kubevirt-redfish-role
+  resources:
+  - clusterroles
+  verbs:
+  - bind
