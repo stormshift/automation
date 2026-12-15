@@ -9,7 +9,7 @@
         bmc:
           address: redfish-virtualmedia+https://{{ vcp_redfish_route_host }}/redfish/v1/Systems/{{ target_namespace }}.{{ name }}
           username: {{ vcp_redfish_username | to_json }}
-          password: {{ vcp_redfish_bmc_password | to_json }}
+          password: {{ vcp_redfish_password | to_json }}
           disableCertificateVerification: {{ vcp_bmc_disable_certificate_verification | bool | lower }}
         # Hosts are not defined in agent-config.yaml, networkConfig is taken from here
         networkConfig:

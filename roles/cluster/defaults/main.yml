@@ -54,8 +54,8 @@ vcp_redfish_release_name: kubevirt-redfish
 vcp_redfish_image: registry.redhat.io/container-native-virtualization/kubevirt-redfish-rhel9:v5.0
 vcp_redfish_route_host: "redfish-{{ target_namespace }}.apps.isar.coe.muc.redhat.com"
 vcp_redfish_username: admin
-# vcp_redfish_password: <set to force a password>, otherwise a random one is
-# generated once by the chart and kept in secret kubevirt-redfish-secret (key: password)
+# vcp_redfish_password: required (e.g. vault-encrypted in the inventory),
+# the chart only gets the bcrypt hash (secret kubevirt-redfish-secret, config.yaml)
 vcp_redfish_datavolume_storage_class: "{{ agent_iso_storage_class }}"
 vcp_redfish_datavolume_size: 3Gi
 vcp_bmc_disable_certificate_verification: false

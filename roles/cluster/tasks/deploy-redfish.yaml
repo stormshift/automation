@@ -8,9 +8,42 @@
 # Permissions: RoleBinding in the cluster namespace to the existing
 # ClusterRole kubevirt-redfish-role.
 
+- name: Check kubevirt-redfish password
+  ansible.builtin.assert:
+    that: vcp_redfish_password | default('') | length > 0
+    fail_msg: >-
+      vcp_redfish_password is not set. It is required for kubevirt-redfish
+      (virtual BMC), set it e.g. vault-encrypted in the inventory.
+    quiet: true
+
 # Migration: resources created by the former Ansible-only implementation
 # have to be adopted by the Helm release, otherwise helm refuses to install.
-# The existing password in kubevirt-redfish-secret is kept by the chart.
+- name: Get existing kubevirt-redfish secret
+  no_log: true
+  kubernetes.core.k8s_info:
+    api_key:         "{{ hostvars['isar']['k8s_auth_api_key'] }}"
+    host:            "{{ hostvars['isar']['k8s_auth_host'] }}"
+    validate_certs:  "{{ hostvars['isar']['k8s_auth_verify_ssl'] }}"
+    api_version: v1
+    kind: Secret
+    name: kubevirt-redfish-secret
+    namespace: "{{ target_namespace }}"
+  register: vcp_redfish_existing_secret
+
+- name: Delete legacy kubevirt-redfish secret (contained plain password, recreated by Helm)
+  when:
+    - vcp_redfish_existing_secret.resources | length > 0
+    - "'meta.helm.sh/release-name' not in (vcp_redfish_existing_secret.resources[0].metadata.annotations | default({}))"
+  kubernetes.core.k8s:
+    api_key:         "{{ hostvars['isar']['k8s_auth_api_key'] }}"
+    host:            "{{ hostvars['isar']['k8s_auth_host'] }}"
+    validate_certs:  "{{ hostvars['isar']['k8s_auth_verify_ssl'] }}"
+    state: absent
+    api_version: v1
+    kind: Secret
+    name: kubevirt-redfish-secret
+    namespace: "{{ target_namespace }}"
+
 - name: Adopt existing kubevirt-redfish resources into Helm release
   kubernetes.core.k8s:
     api_key:         "{{ hostvars['isar']['k8s_auth_api_key'] }}"
@@ -31,25 +64,13 @@
   loop:
     - { apiVersion: v1,                           kind: ServiceAccount, name: kubevirt-redfish }
     - { apiVersion: rbac.authorization.k8s.io/v1, kind: RoleBinding,    name: kubevirt-redfish-binding }
-    - { apiVersion: v1,                           kind: Secret,         name: kubevirt-redfish-secret }
     - { apiVersion: apps/v1,                      kind: Deployment,     name: kubevirt-redfish }
     - { apiVersion: v1,                           kind: Service,        name: kubevirt-redfish }
+    - { apiVersion: route.openshift.io/v1,        kind: Route,          name: redfish }
   loop_control:
     label: "{{ item.kind }}/{{ item.name }}"
 
-- name: Delete legacy kubevirt-redfish Route (renamed to kubevirt-redfish, same host)
-  kubernetes.core.k8s:
-    api_key:         "{{ hostvars['isar']['k8s_auth_api_key'] }}"
-    host:            "{{ hostvars['isar']['k8s_auth_host'] }}"
-    validate_certs:  "{{ hostvars['isar']['k8s_auth_verify_ssl'] }}"
-    state: absent
-    api_version: route.openshift.io/v1
-    kind: Route
-    name: redfish
-    namespace: "{{ target_namespace }}"
-
 - name: Deploy kubevirt-redfish Helm chart
-  no_log: true  # values contain the password
   kubernetes.core.helm:
     api_key:         "{{ hostvars['isar']['k8s_auth_api_key'] }}"
     host:            "{{ hostvars['isar']['k8s_auth_host'] }}"
@@ -65,28 +86,29 @@
       image:
         repository: "{{ vcp_redfish_image.rsplit(':', 1)[0] }}"
         tag: "{{ vcp_redfish_image.rsplit(':', 1)[1] }}"
-      chassisName: "{{ inventory_hostname }}"
-      username: "{{ vcp_redfish_username }}"
-      # empty: keep existing password from secret or generate a random one
-      password: "{{ vcp_redfish_password | default('') }}"
+      config:
+        server:
+          host: "0.0.0.0"
+          port: 8443
+          tls:
+            enabled: false
+        system_id_convention: "enhanced"
+        chassis:
+          - name: "{{ inventory_hostname }}"
+            namespace: "{{ target_namespace }}"
+            service_account: "kubevirt-redfish"
+        authentication:
+          users:
+            - username: "{{ vcp_redfish_username }}"
+              password:
+                # Fixed salt derived from password + cluster name: same hash on every
+                # run, otherwise the config changes and the pod restarts each time.
+                # bcrypt salt: 22 chars of [./0-9A-Za-z], last char 'e' = zero padding bits.
+                hash: >-
+                  {{ vcp_redfish_password | password_hash('bcrypt',
+                       salt=((vcp_redfish_password ~ inventory_hostname) | hash('sha256'))[:21] ~ 'e') }}
+              chassis: ["{{ inventory_hostname }}"]
+        datavolume:
+          storage_class: "{{ vcp_redfish_datavolume_storage_class }}"
+          storage_size: "{{ vcp_redfish_datavolume_size }}"
       routeHost: "{{ vcp_redfish_route_host }}"
-      datavolume:
-        storageClass: "{{ vcp_redfish_datavolume_storage_class }}"
-        size: "{{ vcp_redfish_datavolume_size }}"
-
-- name: Get kubevirt-redfish secret
-  no_log: true
-  kubernetes.core.k8s_info:
-    api_key:         "{{ hostvars['isar']['k8s_auth_api_key'] }}"
-    host:            "{{ hostvars['isar']['k8s_auth_host'] }}"
-    validate_certs:  "{{ hostvars['isar']['k8s_auth_verify_ssl'] }}"
-    api_version: v1
-    kind: Secret
-    name: kubevirt-redfish-secret
-    namespace: "{{ target_namespace }}"
-  register: vcp_redfish_secret
-
-- name: Set kubevirt-redfish password (used in install-config BMC entries)
-  no_log: true
-  ansible.builtin.set_fact:
-    vcp_redfish_bmc_password: "{{ vcp_redfish_secret.resources[0].data.password | b64decode }}"
