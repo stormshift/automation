@@ -4,14 +4,33 @@ image:
   tag: v5.0
   pullPolicy: Always
 
-# Chassis name shown in the redfish API. Default: release namespace.
-# StormShift uses the cluster name (e.g. ocp2).
-chassisName: ""
-
-# Redfish (BMC) credentials.
-# password: explicit > existing (secret <fullname>-secret, key: password) > random (24 chars).
-username: admin
-password: ""
+# kubevirt-redfish configuration, rendered 1:1 into config.yaml of
+# secret kubevirt-redfish-secret. String values are templated (tpl),
+# e.g. "{{ .Release.Namespace }}".
+# Note: lists (chassis, users) are replaced as a whole when overridden,
+# so override them via a values file (-f), not via --set.
+config:
+  server:
+    host: "0.0.0.0"
+    port: 8443
+    tls:
+      enabled: false
+  system_id_convention: "enhanced"
+  chassis:
+    # StormShift uses the cluster name as chassis name (e.g. ocp2)
+    - name: "{{ .Release.Namespace }}"
+      namespace: "{{ .Release.Namespace }}"
+      service_account: "kubevirt-redfish"
+  authentication:
+    users:
+      - username: "admin"
+        password:
+          # required: bcrypt hash, e.g. htpasswd -nbBC 12 "" '<password>' | tr -d ':\n'
+          hash: "$2b$12$mvW7HcrHgNK.fFof2LmYoO1NYomrsGx2lP6cBTKpfcRl/WP3cbtVC"
+        chassis: ["{{ .Release.Namespace }}"]
+  datavolume:
+    storage_class: "coe-netapp-nas"
+    storage_size: "3Gi"
 
 # Route host. Default: redfish-<namespace>.<routeDomain>
 routeHost: ""
@@ -19,10 +38,6 @@ routeDomain: apps.isar.coe.muc.redhat.com
 
 # Existing ClusterRole on the cluster (not managed by this chart)
 clusterRoleName: kubevirt-redfish-role
-
-datavolume:
-  storageClass: coe-netapp-nas
-  size: 3Gi
 
 logLevel: info
 
