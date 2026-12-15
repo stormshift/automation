@@ -1,8 +1,8 @@
-{{- include "kubevirt-redfish.state" . -}}
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: {{ include "kubevirt-redfish.fullname" . }}
+  name: kubevirt-redfish
+  namespace: {{ .Release.Namespace }}
   labels:
     {{- include "kubevirt-redfish.labels" . | nindent 4 }}
     app.kubernetes.io/component: server
@@ -17,9 +17,9 @@ spec:
         {{- include "kubevirt-redfish.selectorLabels" . | nindent 8 }}
       annotations:
         # Rollout on config/password change
-        kubevirt-redfish/config-checksum: {{ .Values._state.checksum }}
+        kubevirt-redfish/config-checksum: {{ include "kubevirt-redfish.config" . | sha256sum }}
     spec:
-      serviceAccountName: {{ include "kubevirt-redfish.fullname" . }}
+      serviceAccountName: kubevirt-redfish
       securityContext:
         runAsNonRoot: true
       containers:
@@ -28,7 +28,7 @@ spec:
           imagePullPolicy: {{ .Values.image.pullPolicy }}
           ports:
             - name: http
-              containerPort: 8443
+              containerPort: {{ include "kubevirt-redfish.port" . }}
               protocol: TCP
           env:
             - name: CONFIG_PATH
@@ -40,14 +40,14 @@ spec:
           livenessProbe:
             httpGet:
               path: /redfish/v1/
-              port: 8443
+              port: {{ include "kubevirt-redfish.port" . }}
               scheme: HTTP
             initialDelaySeconds: 30
             periodSeconds: 10
           readinessProbe:
             httpGet:
               path: /redfish/v1/
-              port: 8443
+              port: {{ include "kubevirt-redfish.port" . }}
               scheme: HTTP
             initialDelaySeconds: 5
             periodSeconds: 5
@@ -64,7 +64,7 @@ spec:
       volumes:
         - name: config-volume
           secret:
-            secretName: {{ include "kubevirt-redfish.secretName" . }}
+            secretName: kubevirt-redfish-secret
             items:
               - key: config.yaml
                 path: config.yaml
