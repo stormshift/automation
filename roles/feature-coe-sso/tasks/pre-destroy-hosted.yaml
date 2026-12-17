@@ -32,7 +32,7 @@
   with_items:
     - coe-sso
     - coe-sso-admin
-  community.general.keycloak_client:
+  middleware_automation.keycloak.keycloak_user:
 
     validate_certs: false
     auth_keycloak_url: https://sso.coe.muc.redhat.com
