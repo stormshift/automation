@@ -6,26 +6,26 @@ options:
 
 images:
   base_image:
-    name: 'registry.redhat.io/ansible-automation-platform-26/ee-supported-rhel9:1.0'
+    name: 'registry.redhat.io/ansible-automation-platform-27/ee-supported-rhel9:latest'
 
 additional_build_steps:
   prepend_builder:
-    - ENV PKGMGR_OPTS="--nodocs --setopt=install_weak_deps=0 --setopt=rhocp-4.20-for-rhel-9-x86_64-rpms.enabled=true"
+    - ENV PKGMGR_OPTS="--nodocs --setopt=install_weak_deps=0 --setopt=rhocp-5.0-for-rhel-9-x86_64-rpms.enabled=true"
   prepend_final:
-    - ENV PKGMGR_OPTS="--nodocs --setopt=install_weak_deps=0 --setopt=rhocp-4.20-for-rhel-9-x86_64-rpms.enabled=true"
+    - ENV PKGMGR_OPTS="--nodocs --setopt=install_weak_deps=0 --setopt=rhocp-5.0-for-rhel-9-x86_64-rpms.enabled=true"
   append_final:
     - RUN curl https://certs.corp.redhat.com/certs/Current-IT-Root-CAs.pem
           -o /etc/pki/ca-trust/source/anchors/RedHat_Current-IT-Root-CAs.pem &&
           update-ca-trust
     - RUN curl -fsSL -o /usr/local/bin/virtctl
-          https://github.com/kubevirt/kubevirt/releases/download/v1.8.4/virtctl-v1.8.4-linux-amd64 &&
+          https://github.com/kubevirt/kubevirt/releases/download/v1.10.0/virtctl-v1.10.0-linux-amd64 &&
           chmod +x /usr/local/bin/virtctl
 
 dependencies:
   ansible_core:
-    package_pip: ansible-core==2.16.0
+    package_pip: ansible-core==2.16.20
   ansible_runner:
-    package_pip: ansible-runner>=2.3.1
+    package_pip: ansible-runner>=2.4.2
   exclude:
     python:
       - systemd-python
@@ -63,3 +63,4 @@ dependencies:
       - name: awx.awx
       - name: community.hashi_vault
       - name: netapp.ontap
+      - name: middleware_automation.keycloak
