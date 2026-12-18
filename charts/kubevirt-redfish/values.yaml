@@ -32,6 +32,9 @@ config:
     storage_class: "coe-netapp-nas"
     storage_size: "3Gi"
 
+# Stored as key admin_password in secret kubevirt-redfish-secret
+admin_password: ""
+
 # Route host. Default: redfish-<namespace>.<routeDomain>
 routeHost: ""
 routeDomain: apps.isar.coe.muc.redhat.com
