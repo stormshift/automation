@@ -49,4 +49,5 @@
         datavolume:
           storage_class: "{{ vcp_redfish_datavolume_storage_class }}"
           storage_size: "{{ vcp_redfish_datavolume_size }}"
+      admin_password: "{{ vcp_redfish_password }}"
       routeHost: "{{ vcp_redfish_route_host }}"
