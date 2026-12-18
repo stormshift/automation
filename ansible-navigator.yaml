@@ -31,7 +31,7 @@ ansible-navigator:
         - PODMAN_IMAGE_REGISTRY_USERNAME
         - PODMAN_IMAGE_REGISTRY_PASSWORD
 #    image: quay.coe.muc.redhat.com/stormshift/automation-execution-environment:202502261102
-    image: quay.coe.muc.redhat.com/stormshift/automation-execution-environment:202602021722
+    image: quay.coe.muc.redhat.com/stormshift/automation-execution-environment:202612181023
     pull:
       arguments:
         - "--tls-verify=false"

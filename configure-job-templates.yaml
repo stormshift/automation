@@ -4,7 +4,7 @@
   gather_facts: false
   vars:
     default_awx_project: "stormshift-automation"
-    exec_env_img_tag: "202602021722"
+    exec_env_img_tag: "202612181023"
     features_by_cluster_type:
       classic:
         all_available_features:
