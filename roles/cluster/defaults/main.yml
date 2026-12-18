@@ -55,7 +55,7 @@ vcp_redfish_image: registry.redhat.io/container-native-virtualization/kubevirt-r
 vcp_redfish_route_host: "redfish-{{ target_namespace }}.apps.isar.coe.muc.redhat.com"
 vcp_redfish_username: admin
 
-vcp_redfish_password: lookup('ansible.builtin.password', '/dev/null', chars=['ascii_letters', 'digits'], length=24)
+vcp_redfish_password: "{{ lookup('ansible.builtin.password', openshift_install_dir ~ '/redfish_password', chars=['ascii_letters', 'digits'], length=24)}}"
 
 vcp_redfish_datavolume_storage_class: "{{ agent_iso_storage_class }}"
 vcp_redfish_datavolume_size: 3Gi
