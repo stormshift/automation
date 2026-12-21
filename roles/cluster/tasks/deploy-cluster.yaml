@@ -172,7 +172,6 @@
   when: not clusterAlreadyExists
   ansible.builtin.shell: |
     export PATH={{ openshift_install_dest }}:$PATH
-    export OPENSHIFT_INSTALL_EXPERIMENTAL_DISABLE_IMAGE_POLICY=true
     {{ openshift_install_command }} --dir={{ openshift_install_dir }} agent create image
   args:
     creates: "{{ openshift_install_dir }}/agent.x86_64.iso"

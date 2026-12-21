@@ -30,15 +30,15 @@ controlPlane:
   name: master
   platform: {}
   replicas: {{ control_plans | length }}
-{% if fencing is defined %}
+{% if use_two_node_with_fencing %}
   fencing:
     credentials:
 {% for master in control_plans %}
       - hostname: {{ inventory_hostname }}-cp-{{ loop.index0 }}
-        address: {{ fencing.address }}/{{ inventory_hostname }}-cp-{{ loop.index0}}
-        username: {{ fencing.username }}
-        password: {{ fencing.password }}
-        certificateVerification: {{ fencing.certificateVerification }}
+        address: redfish+https://{{ vcp_redfish_route_host }}/redfish/v1/Systems/{{ target_namespace }}.{{ inventory_hostname }}-cp-{{ loop.index0}}
+        username: {{ vcp_redfish_username | to_json }}
+        password: {{ vcp_redfish_password | to_json }}
+        certificateVerification: {{ vcp_bmc_disable_certificate_verification | bool | ternary('Disabled', 'Enabled') }}
 {% endfor %}
 {% endif %}
 
